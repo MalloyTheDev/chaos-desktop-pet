@@ -1,5 +1,23 @@
 from __future__ import annotations
 
+"""Sound effects: procedural WAV generation plus Qt playback.
+
+The pet ships with no audio binaries. On startup ``check_and_generate_sounds``
+synthesises any missing clip (squeak/munch/snore/boing) from a pure-maths
+waveform function into a 16-bit mono WAV under ``config.SOUNDS_DIR``, so the
+assets exist offline and are regenerated if deleted.
+
+``SoundManager`` owns the QMediaPlayer/QAudioOutput pair and plays a clip by
+name. Audio is opt-in (``sound_enabled``): the player is created lazily on first
+use and torn down to silence when disabled.
+
+Two rules hold throughout: every read and write is checked with
+``is_project_local`` so this module never generates or plays a file outside the
+project, and audio is best-effort — a missing file or an unavailable Qt audio
+backend logs a warning instead of raising, since sound is never worth crashing
+the pet over.
+"""
+
 import logging
 import math
 import struct
